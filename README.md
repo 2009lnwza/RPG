@@ -4,6 +4,8 @@ A fun, interactive Mario-themed coin collector game built with Google Apps Scrip
 
 ## Features
 
+
+
 - 🎮 **Interactive Gameplay**: Move left/right, jump to collect coins
 - 🏆 **Leaderboard**: Top 10 scores saved to Google Sheets
 - 🎯 **10x10 Game Board**: Collect coins and avoid obstacles

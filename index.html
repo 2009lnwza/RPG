@@ -1,0 +1,551 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>🎮 Mario Coin Collector Game</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: 'Arial', sans-serif;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            min-height: 100vh;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            padding: 20px;
+        }
+
+        .container {
+            background: white;
+            border-radius: 20px;
+            padding: 30px;
+            box-shadow: 0 20px 60px rgba(0, 0, 0, 0.3);
+            max-width: 600px;
+            width: 100%;
+        }
+
+        h1 {
+            text-align: center;
+            color: #333;
+            margin-bottom: 10px;
+            font-size: 2.5em;
+        }
+
+        .subtitle {
+            text-align: center;
+            color: #666;
+            margin-bottom: 30px;
+            font-size: 0.9em;
+        }
+
+        .game-board {
+            display: grid;
+            grid-template-columns: repeat(10, 1fr);
+            gap: 2px;
+            background: #333;
+            padding: 10px;
+            border-radius: 10px;
+            margin-bottom: 20px;
+            min-height: 300px;
+        }
+
+        .cell {
+            background: #eee;
+            height: 25px;
+            border-radius: 3px;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            font-size: 1.2em;
+            font-weight: bold;
+            transition: all 0.1s ease;
+        }
+
+        .cell.mario {
+            background: #FFD700;
+            color: red;
+        }
+
+        .cell.coin {
+            background: #FFE4B5;
+            color: gold;
+        }
+
+        .cell.obstacle {
+            background: #8B4513;
+            color: brown;
+        }
+
+        .info-panel {
+            background: #f5f5f5;
+            border-radius: 10px;
+            padding: 15px;
+            margin-bottom: 20px;
+            display: grid;
+            grid-template-columns: repeat(3, 1fr);
+            gap: 10px;
+        }
+
+        .info-item {
+            text-align: center;
+            padding: 10px;
+            background: white;
+            border-radius: 8px;
+            border-left: 4px solid #667eea;
+        }
+
+        .info-label {
+            font-size: 0.8em;
+            color: #999;
+            text-transform: uppercase;
+            font-weight: bold;
+        }
+
+        .info-value {
+            font-size: 1.5em;
+            color: #333;
+            font-weight: bold;
+            margin-top: 5px;
+        }
+
+        .controls {
+            display: flex;
+            gap: 10px;
+            margin-bottom: 20px;
+            flex-wrap: wrap;
+        }
+
+        input[type="text"] {
+            flex: 1;
+            min-width: 150px;
+            padding: 12px;
+            border: 2px solid #ddd;
+            border-radius: 8px;
+            font-size: 1em;
+            transition: border-color 0.3s;
+        }
+
+        input[type="text"]:focus {
+            outline: none;
+            border-color: #667eea;
+        }
+
+        button {
+            padding: 12px 20px;
+            border: none;
+            border-radius: 8px;
+            font-size: 1em;
+            font-weight: bold;
+            cursor: pointer;
+            transition: all 0.3s;
+            text-transform: uppercase;
+            letter-spacing: 1px;
+        }
+
+        .btn-primary {
+            background: #667eea;
+            color: white;
+            flex: 1;
+            min-width: 120px;
+        }
+
+        .btn-primary:hover {
+            background: #5568d3;
+            transform: translateY(-2px);
+            box-shadow: 0 5px 15px rgba(102, 126, 234, 0.4);
+        }
+
+        .btn-primary:disabled {
+            background: #ccc;
+            cursor: not-allowed;
+            transform: none;
+        }
+
+        .btn-movement {
+            background: #FF6B6B;
+            color: white;
+            flex: 1;
+            min-width: 80px;
+        }
+
+        .btn-movement:hover:not(:disabled) {
+            background: #FF5252;
+            transform: translateY(-2px);
+            box-shadow: 0 5px 15px rgba(255, 107, 107, 0.4);
+        }
+
+        .btn-movement:disabled {
+            background: #ccc;
+            cursor: not-allowed;
+        }
+
+        .movement-buttons {
+            display: grid;
+            grid-template-columns: repeat(3, 1fr);
+            gap: 10px;
+            margin-bottom: 20px;
+        }
+
+        .btn-center {
+            grid-column: 2;
+        }
+
+        .message {
+            padding: 15px;
+            border-radius: 8px;
+            margin-bottom: 20px;
+            text-align: center;
+            font-weight: bold;
+            display: none;
+        }
+
+        .message.success {
+            background: #d4edda;
+            color: #155724;
+            display: block;
+        }
+
+        .message.error {
+            background: #f8d7da;
+            color: #721c24;
+            display: block;
+        }
+
+        .message.info {
+            background: #d1ecf1;
+            color: #0c5460;
+            display: block;
+        }
+
+        .high-scores {
+            background: #f9f9f9;
+            border-radius: 10px;
+            padding: 15px;
+            margin-top: 20px;
+        }
+
+        .high-scores h3 {
+            color: #333;
+            margin-bottom: 10px;
+            text-align: center;
+        }
+
+        .score-list {
+            list-style: none;
+            max-height: 150px;
+            overflow-y: auto;
+        }
+
+        .score-item {
+            padding: 8px;
+            background: white;
+            margin: 5px 0;
+            border-radius: 5px;
+            display: flex;
+            justify-content: space-between;
+            border-left: 4px solid #FFD700;
+        }
+
+        .score-rank {
+            font-weight: bold;
+            color: #667eea;
+            min-width: 30px;
+        }
+
+        .score-player {
+            flex: 1;
+            margin-left: 10px;
+        }
+
+        .score-points {
+            font-weight: bold;
+            color: #FF6B6B;
+        }
+
+        .loading {
+            text-align: center;
+            color: #999;
+            font-size: 0.9em;
+            display: none;
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <h1>🎮 Mario Game</h1>
+        <p class="subtitle">Collect all coins and avoid obstacles! (Use buttons or press W, A, D keys)</p>
+
+        <div class="message" id="message"></div>
+
+        <div class="info-panel">
+            <div class="info-item">
+                <div class="info-label">Score</div>
+                <div class="info-value" id="score">0</div>
+            </div>
+            <div class="info-item">
+                <div class="info-label">Position</div>
+                <div class="info-value" id="position">1, 10</div>
+            </div>
+            <div class="info-item">
+                <div class="info-label">Status</div>
+                <div class="info-value" id="status">Not Started</div>
+            </div>
+        </div>
+
+        <div class="controls">
+            <input type="text" id="playerName" placeholder="Enter your name..." maxlength="20">
+            <button class="btn-primary" id="startBtn" onclick="startGame()">▶️ Start Game</button>
+        </div>
+
+        <div class="game-board" id="gameBoard"></div>
+
+        <div class="movement-buttons">
+            <button class="btn-movement" id="leftBtn" onclick="moveLeft()" disabled>⬅️ Left</button>
+            <button class="btn-movement btn-center" id="jumpBtn" onclick="jump()" disabled>⬆️ Jump</button>
+            <button class="btn-movement" id="rightBtn" onclick="moveRight()" disabled>➡️ Right</button>
+        </div>
+
+        <div>
+            <button class="btn-primary" id="endBtn" onclick="endGame()" style="background: #FF6B6B;" disabled>🛑 End Game</button>
+        </div>
+
+        <div class="high-scores">
+            <h3>🏆 Top Scores</h3>
+            <div class="loading" id="loadingScores">Loading scores...</div>
+            <ul class="score-list" id="scoreList"></ul>
+        </div>
+    </div>
+
+    <script>
+        const BOARD_WIDTH = 10;
+        const BOARD_HEIGHT = 10;
+        const GROUND_ROW = 10;
+        const COIN_POINTS = 10;
+
+        let gameState = {
+            score: 0,
+            playerName: '',
+            posX: 1,
+            posY: GROUND_ROW,
+            gameActive: false,
+            board: []
+        };
+
+        // Track what is under Mario
+        let marioUnder = '';
+
+        function initializeBoard() {
+            gameState.board = Array(BOARD_HEIGHT).fill(null).map(() => Array(BOARD_WIDTH).fill(''));
+            
+            // Place obstacles
+            gameState.board[GROUND_ROW - 1][2] = 'O';
+            gameState.board[GROUND_ROW - 1][6] = 'O';
+            
+            // Place coins
+            gameState.board[GROUND_ROW - 2][1] = 'C';
+            gameState.board[GROUND_ROW - 1][3] = 'C';
+            gameState.board[GROUND_ROW - 2][5] = 'C';
+            gameState.board[GROUND_ROW - 1][7] = 'C';
+            gameState.board[GROUND_ROW - 3][8] = 'C';
+            
+            // Place Mario
+            gameState.board[GROUND_ROW - 1][0] = 'M';
+            gameState.posX = 1;
+            gameState.posY = GROUND_ROW;
+        }
+
+        function renderBoard() {
+            const boardDiv = document.getElementById('gameBoard');
+            boardDiv.innerHTML = '';
+            
+            for (let y = 0; y < BOARD_HEIGHT; y++) {
+                for (let x = 0; x < BOARD_WIDTH; x++) {
+                    const cell = document.createElement('div');
+                    cell.className = 'cell';
+                    
+                    const content = gameState.board[y][x];
+                    if (content === 'M') {
+                        cell.className += ' mario';
+                        cell.textContent = '🍄';
+                    } else if (content === 'C') {
+                        cell.className += ' coin';
+                        cell.textContent = '🪙';
+                    } else if (content === 'O') {
+                        cell.className += ' obstacle';
+                        cell.textContent = '🧱';
+                    }
+                    
+                    boardDiv.appendChild(cell);
+                }
+            }
+            
+            updateInfo();
+        }
+
+        function updateInfo() {
+            document.getElementById('score').textContent = gameState.score;
+            document.getElementById('position').textContent = `${gameState.posX}, ${gameState.posY}`;
+            document.getElementById('status').textContent = gameState.gameActive ? 'Playing' : 'Stopped';
+        }
+
+        function startGame() {
+            const playerName = document.getElementById('playerName').value.trim();
+            if (!playerName) {
+                showMessage('Please enter your name!', 'error');
+                return;
+            }
+            
+            gameState.playerName = playerName;
+            gameState.score = 0;
+            gameState.gameActive = true;
+            
+            initializeBoard();
+            // Mario starts on empty ground
+            marioUnder = '';
+            renderBoard();
+            
+            document.getElementById('startBtn').disabled = true;
+            document.getElementById('playerName').disabled = true;
+            document.getElementById('leftBtn').disabled = false;
+            document.getElementById('rightBtn').disabled = false;
+            document.getElementById('jumpBtn').disabled = false;
+            document.getElementById('endBtn').disabled = false;
+            
+            showMessage(`Game started! Good luck, ${playerName}!`, 'success');
+        }
+
+        function moveLeft() {
+            if (!gameState.gameActive) return;
+            const newX = gameState.posX - 1;
+            if (newX >= 1 && isValidPosition(newX, gameState.posY)) {
+                moveMario(newX, gameState.posY);
+            }
+        }
+
+        function moveRight() {
+            if (!gameState.gameActive) return;
+            const newX = gameState.posX + 1;
+            if (newX <= BOARD_WIDTH && isValidPosition(newX, gameState.posY)) {
+                moveMario(newX, gameState.posY);
+            }
+        }
+
+        function jump() {
+            if (!gameState.gameActive) return;
+            const newY = gameState.posY - 1;
+            if (newY >= 1 && isValidPosition(gameState.posX, newY)) {
+                moveMario(gameState.posX, newY);
+                setTimeout(() => {
+                    if (gameState.gameActive) {
+                        moveMario(gameState.posX, gameState.posY + 1);
+                    }
+                }, 300);
+            }
+        }
+
+        function isValidPosition(x, y) {
+            if (x < 1 || x > BOARD_WIDTH || y < 1 || y > BOARD_HEIGHT) return false;
+            const cell = gameState.board[y - 1][x - 1];
+            return cell !== 'O';
+        }
+
+        function moveMario(x, y) {
+            // Only clear Mario's old position if it was Mario (do not overwrite obstacles or coins)
+            if (gameState.board[gameState.posY - 1][gameState.posX - 1] === 'M') {
+                gameState.board[gameState.posY - 1][gameState.posX - 1] = '';
+            }
+
+            // Check for coin
+            if (gameState.board[y - 1][x - 1] === 'C') {
+                gameState.score += COIN_POINTS;
+                google.script.run.saveScore(gameState.playerName, gameState.score);
+                loadHighScores();
+            }
+
+            // Update position
+            gameState.posX = x;
+            gameState.posY = y;
+            gameState.board[y - 1][x - 1] = 'M';
+
+            renderBoard();
+        }
+
+        function endGame() {
+            if (!gameState.gameActive) return;
+            
+            gameState.gameActive = false;
+            
+            google.script.run.saveScore(gameState.playerName, gameState.score);
+            loadHighScores();
+            
+            document.getElementById('startBtn').disabled = false;
+            document.getElementById('playerName').disabled = false;
+            document.getElementById('leftBtn').disabled = true;
+            document.getElementById('rightBtn').disabled = true;
+            document.getElementById('jumpBtn').disabled = true;
+            document.getElementById('endBtn').disabled = true;
+            
+            showMessage(`Game Over! Final Score: ${gameState.score}`, 'success');
+        }
+
+        function showMessage(text, type) {
+            const messageDiv = document.getElementById('message');
+            messageDiv.textContent = text;
+            messageDiv.className = 'message ' + type;
+            
+            setTimeout(() => {
+                messageDiv.className = 'message';
+            }, 3000);
+        }
+
+        function loadHighScores() {
+            document.getElementById('loadingScores').style.display = 'block';
+            google.script.run.withSuccessHandler((scores) => {
+                document.getElementById('loadingScores').style.display = 'none';
+                const scoreList = document.getElementById('scoreList');
+                scoreList.innerHTML = '';
+                
+                scores.slice(0, 5).forEach((score, index) => {
+                    const li = document.createElement('li');
+                    li.className = 'score-item';
+                    li.innerHTML = `
+                        <span class="score-rank">#${index + 1}</span>
+                        <span class="score-player">${score[0]}</span>
+                        <span class="score-points">${score[1]} pts</span>
+                    `;
+                    scoreList.appendChild(li);
+                });
+            }).getHighScores();
+        }
+
+        // Keyboard controls - W, A, S, D
+        document.addEventListener('keydown', (e) => {
+            if (!gameState.gameActive) return;
+            
+            const key = e.key.toLowerCase();
+            
+            if (key === 'a') {
+                e.preventDefault();
+                moveLeft();
+            } else if (key === 'd') {
+                e.preventDefault();
+                moveRight();
+            } else if (key === 'w') {
+                e.preventDefault();
+                jump();
+            }
+        });
+
+        // Load high scores on page load
+        window.onload = () => {
+            loadHighScores();
+        };
+    </script>
+</body>
+</html>
